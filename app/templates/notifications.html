@@ -1,0 +1,26 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Notifications · NestLink{% endblock %}
+
+{% block subpage_content %}
+<h1>Notifications</h1>
+<p>Updates about listings, newest first.</p>
+{% if notifications %}
+<div class="list-group">
+  {% for n in notifications %}
+  <div class="list-group-item d-flex justify-content-between align-items-center {{ '' if n.is_read else 'list-group-item-primary' }}">
+    <div>
+      <div>{{ n.message }}</div>
+      <div class="listing-meta">{{ n.created_at }}</div>
+    </div>
+    {% if not n.is_read %}
+    <form method="post" action="/app/notifications/{{ n.id }}/read">
+      <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-secondary" role="status">No notifications.</div>
+{% endif %}
+{% endblock %}

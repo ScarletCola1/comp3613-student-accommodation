@@ -1,0 +1,68 @@
+{% extends "authenticated-base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Find housing · NestLink{% endblock %}
+
+{% block subpage_content %}
+<h1>Find housing</h1>
+<p>Verified, active listings near campus. Message a landlord about any place you like.</p>
+
+{% if not ok %}
+<div class="alert alert-warning" role="alert">{{ error }}</div>
+{% else %}
+<form method="get" action="/app" class="row g-2 align-items-end mb-4" aria-label="Filter listings">
+  <div class="col-sm-3">
+    <label class="form-label" for="area">Area</label>
+    <select class="form-select" id="area" name="area">
+      <option value="">Any area</option>
+      {% for key, label in areas.items() %}
+      <option value="{{ key }}" {{ 'selected' if filters.area == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-3">
+    <label class="form-label" for="max_price">Max price (monthly)</label>
+    <input class="form-control" id="max_price" name="max_price" type="number" min="1" value="{{ filters.max_price }}" placeholder="e.g. 2500">
+  </div>
+  <div class="col-sm-4">
+    <label class="form-label" for="amenity">Amenities (comma separated)</label>
+    <input class="form-control" id="amenity" name="amenity" value="{{ filters.amenity }}" placeholder="e.g. wifi, parking">
+  </div>
+  <div class="col-sm-2 d-flex gap-2">
+    <button class="btn btn-primary" type="submit">Search</button>
+    <a class="btn btn-outline-secondary" href="/app">Clear</a>
+  </div>
+</form>
+
+{% if listings %}
+<div class="row g-3">
+  {% for l in listings %}
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h2 class="h5 mb-1">{{ l.title }}</h2>
+          <strong>${{ l.price }}</strong>
+        </div>
+        <div class="listing-meta mb-2">{{ area_label(l.area) }}</div>
+        <div class="mb-2">
+          {% for a in l.amenity_list %}<span class="amenity-chip">{{ a }}</span>{% endfor %}
+        </div>
+        <div class="listing-meta mb-3">Contact: {{ l.contact_phone }} · {{ l.contact_email }}</div>
+        <form method="post" action="/app/messages">
+          <input type="hidden" name="listing_id" value="{{ l.id }}">
+          <label class="visually-hidden" for="msg-{{ l.id }}">Message to landlord</label>
+          <div class="input-group">
+            <input class="form-control" id="msg-{{ l.id }}" name="body" placeholder="Ask the landlord a question" required>
+            <button class="btn btn-primary" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-secondary" role="status">No listings match your search.</div>
+{% endif %}
+{% endif %}
+{% endblock %}

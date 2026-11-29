@@ -1,21 +1,19 @@
-from fastapi import APIRouter, HTTPException, Depends, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
-from fastapi import status
+from fastapi import Request
+from fastapi.responses import HTMLResponse
+
+from app.dependencies.auth import AuthDep
 from app.dependencies.session import SessionDep
-from app.dependencies.auth import AuthDep, IsUserLoggedIn, get_current_user, is_admin
-from . import router, templates
+from . import router
+from .housing_ui import render_home
 
 
 @router.get("/app", response_class=HTMLResponse)
 async def user_home_view(
     request: Request,
     user: AuthDep,
-    db:SessionDep
+    db: SessionDep,
+    area: str = "",
+    max_price: str = "",
+    amenity: str = "",
 ):
-    return templates.TemplateResponse(
-        request=request, 
-        name="app.html",
-        context={
-            "user": user
-        }
-    )
+    return render_home(request, user, area=area, max_price=max_price, amenity=amenity)

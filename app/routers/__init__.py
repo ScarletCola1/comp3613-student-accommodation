@@ -24,6 +24,7 @@ from . import (
     logout,
     server_config,
     accommodation,
+    housing_ui,
 )
 
 api_router.include_router(accommodation.router)

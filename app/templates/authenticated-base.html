@@ -5,13 +5,22 @@
   <header class="app-topbar">
     <a class="brand-wordmark" href="{{ url_for('index_view') }}">NestLink</a>
     <nav class="app-topnav" aria-label="App">
-      <a class="{{ 'is-active' if request.url.path.startswith('/app') }}" href="{{ url_for('user_home_view') }}">Home</a>
+      {% if user.role == 'admin' %}
+      <a class="{{ 'is-active' if request.url.path == '/admin' }}" href="/admin">Listings</a>
+      {% elif user.role == 'landlord' %}
+      <a class="{{ 'is-active' if request.url.path == '/app' }}" href="/app">My listings</a>
+      <a class="{{ 'is-active' if request.url.path == '/app/inbox' }}" href="/app/inbox">Inbox</a>
+      {% else %}
+      <a class="{{ 'is-active' if request.url.path == '/app' }}" href="/app">Find housing</a>
+      {% endif %}
+      {% set unread = unread_count(user.id) %}
+      <a class="{{ 'is-active' if request.url.path == '/app/notifications' }}" href="/app/notifications">Notifications{% if unread %} <span class="badge text-bg-primary">{{ unread }}</span>{% endif %}</a>
       <a href="/docs">API docs</a>
       <a href="{{ url_for('logout') }}">Sign out</a>
-      <span class="app-user">{{ user.username }}</span>
+      <span class="app-user">{{ user.username }} · {{ user.role }}</span>
     </nav>
   </header>
-  <main class="app-main">
+  <main class="app-main app-main-wide">
     {% for message in get_flashed_messages(request) %}
     <div class="alert alert-{{ message.type }}" role="alert">{{ message.message }}</div>
     {% endfor %}

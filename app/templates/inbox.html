@@ -1,0 +1,23 @@
+{% extends "authenticated-base.html" %}
+{% block title %}Inbox · NestLink{% endblock %}
+
+{% block subpage_content %}
+<h1>Inbox</h1>
+<p>Messages students sent about your listings, newest first.</p>
+{% if messages %}
+<div class="list-group">
+  {% for m in messages %}
+  <div class="list-group-item">
+    <div class="d-flex justify-content-between">
+      <strong>{{ m.listing_title }}</strong>
+      <span class="listing-meta">{{ m.created_at }}</span>
+    </div>
+    <div>{{ m.body }}</div>
+    <div class="listing-meta">From student #{{ m.student_id }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-secondary" role="status">No messages yet.</div>
+{% endif %}
+{% endblock %}
