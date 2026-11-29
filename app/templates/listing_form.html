@@ -1,0 +1,56 @@
+{% extends "authenticated-base.html" %}
+{% block title %}{{ 'Edit listing' if listing and listing.id else 'New listing' }} · NestLink{% endblock %}
+
+{% block subpage_content %}
+{% set editing = listing and listing.id %}
+<h1>{{ 'Edit listing' if editing else 'New listing' }}</h1>
+{% if editing %}
+<p>Changing the price, area or amenities of an active listing sends it back to the admin for re-verification.</p>
+{% else %}
+<p>Fill in the details. Submit sends it to the admin; a draft stays private until you submit it.</p>
+{% endif %}
+
+<form method="post" action="{{ '/app/listings/%d/edit' % listing.id if editing else '/app/listings/new' }}" class="row g-3" style="max-width: 640px;">
+  <div class="col-12">
+    <label class="form-label" for="title">Title</label>
+    <input class="form-control" id="title" name="title" required value="{{ listing.title if listing }}">
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="area">Area</label>
+    <select class="form-select" id="area" name="area" required>
+      {% for key, label in areas.items() %}
+      <option value="{{ key }}" {{ 'selected' if listing and listing.area == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="price">Monthly price</label>
+    <input class="form-control" id="price" name="price" type="number" min="1" required value="{{ listing.price if listing }}">
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="amenities">Amenities (comma separated, at least one)</label>
+    <input class="form-control" id="amenities" name="amenities" required placeholder="wifi, parking, water included" value="{{ listing.amenities if listing }}">
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="contact_phone">Contact phone</label>
+    <input class="form-control" id="contact_phone" name="contact_phone" required value="{{ listing.contact_phone if listing }}">
+  </div>
+  <div class="col-sm-6">
+    <label class="form-label" for="contact_email">Contact email</label>
+    <input class="form-control" id="contact_email" name="contact_email" type="email" required value="{{ listing.contact_email if listing }}">
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="photos">Photo links (optional)</label>
+    <input class="form-control" id="photos" name="photos" value="{{ listing.photos if listing }}">
+  </div>
+  <div class="col-12 d-flex gap-2">
+    {% if editing %}
+    <button class="btn btn-primary" type="submit">Save changes</button>
+    {% else %}
+    <button class="btn btn-primary" type="submit" name="intent" value="submit">Submit for review</button>
+    <button class="btn btn-outline-secondary" type="submit" name="intent" value="draft" formnovalidate>Save as draft</button>
+    {% endif %}
+    <a class="btn btn-link" href="/app">Cancel</a>
+  </div>
+</form>
+{% endblock %}

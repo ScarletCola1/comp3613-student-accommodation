@@ -1,13 +1,51 @@
 {% extends "authenticated-base.html" %}
+{% from "_macros.html" import status_badge, action_buttons %}
 {% block title %}Admin · NestLink{% endblock %}
 
 {% block subpage_content %}
-<h1>Admin</h1>
-<p>
-  Review pending listings and verify or reject them through the API.
-</p>
-<div class="app-actions">
-  <a href="/docs">Open API docs</a>
-  <a class="secondary" href="/api/admin/listings">All listings</a>
+<h1>Listings</h1>
+<p>Verify or reject new listings, and force-deactivate or restore existing ones. Rejections need a reason.</p>
+
+<form method="get" action="/admin" class="d-flex gap-2 align-items-end mb-3">
+  <div>
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      <option value="">All</option>
+      {% for s in statuses %}
+      <option value="{{ s }}" {{ 'selected' if status_filter == s }}>{{ s.replace('_', ' ') }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit">Filter</button>
+</form>
+
+{% if listings %}
+<div class="table-responsive">
+<table class="table table-hover">
+  <thead>
+    <tr><th>#</th><th>Title</th><th>Area</th><th>Price</th><th>Landlord</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for l in listings %}
+    <tr>
+      <td>{{ l.id }}</td>
+      <td>{{ l.title }}</td>
+      <td>{{ area_label(l.area) }}</td>
+      <td>${{ l.price }}</td>
+      <td>#{{ l.landlord_id }}</td>
+      <td>{{ status_badge(l.status) }}</td>
+      <td>
+        <div class="actions-cell">
+          {{ action_buttons(l, 'admin') }}
+          <a class="btn btn-sm btn-link" href="/app/listings/{{ l.id }}/history">History</a>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 </div>
+{% else %}
+<div class="alert alert-secondary" role="status">No listings found.</div>
+{% endif %}
 {% endblock %}

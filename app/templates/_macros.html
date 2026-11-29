@@ -1,0 +1,24 @@
+{% macro status_badge(status) -%}
+{% set colors = {
+  'draft': 'secondary', 'pending': 'warning', 'verified': 'info', 'active': 'success',
+  'inactive': 'secondary', 're_review': 'warning', 'rejected': 'danger',
+  'force_deactivated': 'dark'} %}
+<span class="badge text-bg-{{ colors.get(status, 'secondary') }}">{{ status.replace('_', ' ') }}</span>
+{%- endmacro %}
+
+{% macro action_buttons(listing, role) -%}
+{% for action in listing.actions %}
+  {% if action in ['reject', 'force_deactivate'] %}
+  <form method="post" action="/app/listings/{{ listing.id }}/transition" class="d-inline-flex gap-1 align-items-center">
+    <input type="hidden" name="action" value="{{ action }}">
+    <input class="form-control form-control-sm" name="reason" placeholder="Reason (required)" required aria-label="Reason to {{ action }}" style="width: 11rem;">
+    <button class="btn btn-sm btn-outline-danger" type="submit">{{ action_label(action) }}</button>
+  </form>
+  {% else %}
+  <form method="post" action="/app/listings/{{ listing.id }}/transition" class="d-inline">
+    <input type="hidden" name="action" value="{{ action }}">
+    <button class="btn btn-sm {{ 'btn-primary' if action in ['verify','activate','submit','restore','resubmit'] else 'btn-outline-secondary' }}" type="submit">{{ action_label(action) }}</button>
+  </form>
+  {% endif %}
+{% endfor %}
+{%- endmacro %}

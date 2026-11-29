@@ -527,3 +527,12 @@ table.cfg th {
     transform: none;
   }
 }
+
+/* Housing MVP pages */
+.app-main-wide { max-width: 1100px; }
+.app-main .card { border-color: var(--pane-line); }
+.app-main .listing-meta { color: var(--brand-muted); font-size: 0.9rem; }
+.app-main .amenity-chip { display: inline-block; background: #fff; border: 1px solid var(--pane-line); border-radius: 999px; padding: 0.05rem 0.6rem; margin: 0 0.25rem 0.25rem 0; font-size: 0.8rem; }
+.app-main .table { background: #fff; }
+.app-main .table td, .app-main .table th { vertical-align: middle; }
+.app-main .actions-cell { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }

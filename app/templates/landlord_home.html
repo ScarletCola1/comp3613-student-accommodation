@@ -1,0 +1,44 @@
+{% extends "authenticated-base.html" %}
+{% from "_macros.html" import status_badge, action_buttons %}
+{% block title %}My listings · NestLink{% endblock %}
+
+{% block subpage_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="mb-1">My listings</h1>
+    <p class="mb-0">Submit listings for admin verification, then activate them so students can see them.</p>
+  </div>
+  <a class="btn btn-primary" href="/app/listings/new">New listing</a>
+</div>
+
+{% if listings %}
+<div class="table-responsive">
+<table class="table table-hover">
+  <thead>
+    <tr><th>Title</th><th>Area</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for l in listings %}
+    <tr>
+      <td>{{ l.title }}</td>
+      <td>{{ area_label(l.area) }}</td>
+      <td>${{ l.price }}</td>
+      <td>{{ status_badge(l.status) }}</td>
+      <td>
+        <div class="actions-cell">
+          {{ action_buttons(l, 'landlord') }}
+          {% if l.status not in ['re_review', 'force_deactivated'] %}
+          <a class="btn btn-sm btn-outline-secondary" href="/app/listings/{{ l.id }}/edit">Edit</a>
+          {% endif %}
+          <a class="btn btn-sm btn-link" href="/app/listings/{{ l.id }}/history">History</a>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-secondary" role="status">You have no listings yet. Create your first one.</div>
+{% endif %}
+{% endblock %}

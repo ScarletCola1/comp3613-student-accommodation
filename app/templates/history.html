@@ -1,0 +1,29 @@
+{% extends "authenticated-base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}History · NestLink{% endblock %}
+
+{% block subpage_content %}
+<h1>History</h1>
+<p>{{ listing.title if listing else 'Listing' }} — every state change, who made it and why.</p>
+{% if history %}
+<div class="table-responsive">
+<table class="table">
+  <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Change</th><th>Reason</th></tr></thead>
+  <tbody>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.created_at }}</td>
+      <td>{{ h.actor_role }} #{{ h.actor_id }}</td>
+      <td>{{ action_label(h.action) }}</td>
+      <td>{{ status_badge(h.old_state) }} → {{ status_badge(h.new_state) }}</td>
+      <td>{{ h.reason or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="alert alert-secondary" role="status">No state changes recorded yet.</div>
+{% endif %}
+<a class="btn btn-outline-secondary" href="{{ '/admin' if user.role == 'admin' else '/app' }}">Back</a>
+{% endblock %}
